@@ -34,7 +34,7 @@ SELECT n_commande, l_date FROM livraison WHERE l_date > '25-12-2002';
 SELECT n_vin, cru, region FROM vin WHERE region LIKE 'BO%NE';
 ```
 
-## 2. Jointures et requˆetes d’existence ou de comparaison
+## 2. Jointures et requêtes d’existence ou de comparaison
 
 ### A
 
@@ -154,6 +154,8 @@ WHERE cru NOT IN (
 
 ### 7. Numéros et noms des buveurs qui n’ont commandé que des vins de la région de 'BOURGOGNE', en utilisant les approches a) et b) présentées précédemment. (Réponse: 3 tuples)
 
+#### (a)
+
 ```sql
 SELECT DISTINCT n_buveur, nom
 FROM buveur
@@ -164,9 +166,28 @@ SELECT n_buveur FROM commande NATURAL JOIN vin WHERE region <> 'BOURGOGNE'
 );
 ```
 
+#### (b)
+
+```sql
+SELECT DISTINCT n_buveur, nom
+FROM buveur b
+WHERE EXISTS (
+	SELECT 1
+	FROM commande c
+	NATURAL JOIN vin v
+	WHERE c.n_buveur = b.n_buveur AND v.region = 'BOURGOGNE'
+)
+AND NOT EXISTS (
+	SELECT 1
+	FROM commande c
+	NATURAL JOIN vin v
+	WHERE c.n_buveur = b.n_buveur AND v.region <> 'BOURGOGNE'
+);
+```
+
 ### 8. Numéros et noms des buveurs qui n’ont commandé que des vins des régions de 'BOURGOGNE' et de 'BORDEAUX', en utilisant les approches a) et b) présentées précédemment.(Réponse: 1 tuples)
 
-#### a)
+#### (a)
 
 ```sql
 SELECT DISTINCT n_buveur, nom
@@ -190,7 +211,7 @@ AND n_buveur NOT IN (
 );
 ```
 
-#### b)
+#### (b)
 
 ```sql
 SELECT DISTINCT n_buveur, nom
@@ -322,7 +343,7 @@ GROUP BY w.region;
 
 ### 11. Nombre de vins différents commandés par chaque buveur. Affichez le numéro et le nom de chaque buveur puis le nombre de vins commandés dans une colonne nommée 'nombre de vins commandés'. Faites la requête en intégrant dans un premier temps les buveurs qui n'ont rien commandé, puis en les éliminant dans un second temps
 
-#### a)
+#### (a)
 
 ```sql
 SELECT DISTINCT b.n_buveur, b.nom, COUNT(c.n_vin) "nombre de vins commandés"
@@ -331,7 +352,7 @@ LEFT JOIN commande c ON b.n_buveur = c.n_buveur
 GROUP BY b.n_buveur, b.nom;
 ```
 
-#### b)
+#### (b)
 
 ```sql
 SELECT DISTINCT b.n_buveur, b.nom, COUNT(c.n_vin) "nombre de vins commandés"
